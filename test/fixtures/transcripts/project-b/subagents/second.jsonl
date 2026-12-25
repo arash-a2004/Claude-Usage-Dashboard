@@ -1,0 +1,2 @@
+{"type":"assistant","timestamp":"2020-02-12T10:11:12.123Z","cwd":"/private/project","message":{"id":"message-B","model":"claude-opus-4-6","usage":{"input_tokens":9000,"output_tokens":4500,"cache_creation_input_tokens":750},"content":[{"type":"text","text":"never upload"}]}}
+{bad line

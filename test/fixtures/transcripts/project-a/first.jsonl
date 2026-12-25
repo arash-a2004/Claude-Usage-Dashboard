@@ -1,0 +1,8 @@
+{"type":"assistant","timestamp":"2020-02-12T10:11:12.123Z","sessionId":"session-A","cwd":"/private/project","message":{"id":"message-A","model":"claude-sonnet-4-6","usage":{"input_tokens":1100,"output_tokens":10,"cache_read_input_tokens":250,"cache_creation_input_tokens":25},"content":[{"type":"text","text":"never upload"}]}}
+{"type":"assistant","timestamp":"2020-02-12T10:11:14.123Z","sessionId":"session-A","cwd":"/private/project","message":{"id":"message-A","model":"claude-sonnet-4-6","usage":{"input_tokens":25,"output_tokens":1650,"cache_read_input_tokens":2250},"content":[{"type":"text","text":"never upload"}]}}
+{"type":"assistant","timestamp":"2020-02-12T10:11:12.123Z","sessionId":"session-A","cwd":"/private/project","message":{"id":"synthetic","model":"<synthetic>","usage":{},"content":[{"type":"text","text":"never upload"}]}}
+{"type":"user","timestamp":"2020-02-12T10:11:12.123Z","sessionId":"session-A","cwd":"/private/project","message":{"id":"user","model":"claude-sonnet-4-6","usage":{},"content":[{"type":"text","text":"never upload"}]}}
+{"type":"assistant","timestamp":"2020-02-12T10:11:12.123Z","sessionId":"session-A","cwd":"/private/project","message":{"id":"invalid","model":"claude-sonnet-4-6","usage":{"input_tokens":-5},"content":[{"type":"text","text":"never upload"}]}}
+{"type":"assistant","timestamp":"1900-01-01T00:00:00Z","sessionId":"session-A","cwd":"/private/project","message":{"id":"outside","model":"claude-sonnet-4-6","usage":{},"content":[{"type":"text","text":"never upload"}]}}
+{"type":"assistant","timestamp":"2199-01-01T00:00:00Z","sessionId":"session-A","cwd":"/private/project","message":{"id":"future","model":"claude-sonnet-4-6","usage":{},"content":[{"type":"text","text":"never upload"}]}}
+{bad line

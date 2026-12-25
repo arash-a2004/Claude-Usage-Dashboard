@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Usage · Team dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/mark.svg">
+  <script defer src="/vendor/chart.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <form id="login" class="panel" hidden>
+    <img src="/mark.svg" width="44" alt="">
+    <h1>Claude Usage</h1><p>Sign in to your team dashboard.</p>
+    <label>Dashboard password<input required type="password" autocomplete="current-password" name="password"></label>
+    <button class="primary">Sign in</button><div role="alert"></div>
+  </form>
+  <div id="dashboard" hidden>
+    <header><div class="wrap bar">
+      <a class="brand" href="#overview"><img src="/mark.svg" width="34" alt="">Claude Usage</a>
+      <nav aria-label="Dashboard"></nav>
+      <div class="actions"><button id="refresh" aria-label="Refresh data" title="Refresh data"></button><button id="logout">Sign out</button></div>
+    </div></header>
+    <main class="wrap">
+      <div class="heading">
+        <div><h1 id="title"></h1><div id="subtitle"></div></div>
+        <div id="period">
+          <div class="segmented"><button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30">30 days</button><button data-days="custom">Custom</button></div>
+          <form id="custom" hidden><input aria-label="Start date" type="date" required name="start"> – <input type="date" aria-label="End date" required name="end"><button>Apply</button></form>
+        </div>
+      </div>
+      <div id="content"></div>
+    </main>
+  </div>
+  <dialog><button class="close" aria-label="Close">×</button><div id="modal"></div></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

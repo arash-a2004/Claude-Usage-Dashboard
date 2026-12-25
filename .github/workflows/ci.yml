@@ -1,0 +1,37 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [26]
+        include:
+          - { os: ubuntu-latest, node: '22.18.0' }
+          - { os: ubuntu-latest, node: 24 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Verify Windows PowerShell 5.1 installer syntax
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'Expected Windows PowerShell' }
+          $bundle = Get-Content -Raw collector-dist/install.cmd
+          $match = [regex]::Match($bundle, '(?ms)^:POWERSHELL_INSTALLER\r?\n(.*?)^# COLLECTOR_PAYLOAD\r?\n(.*)$')
+          if (!$match.Success) { throw 'Invalid bundle markers' }
+          $null = [scriptblock]::Create($match.Groups[1].Value)
+          $null = [scriptblock]::Create($match.Groups[2].Value)

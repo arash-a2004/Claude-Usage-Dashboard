@@ -1,0 +1,32 @@
+{
+  "name": "claude-usage-dashboard",
+  "version": "1.0.0",
+  "description": "Team dashboard for Claude Code token usage: cross-platform collectors, an ingest API and a web UI.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "prestart": "node scripts/build-collectors.mjs",
+    "start": "node src/index.ts",
+    "predev": "node scripts/build-collectors.mjs",
+    "dev": "node --watch src/index.ts",
+    "build:collectors": "node scripts/build-collectors.mjs",
+    "pretest": "node scripts/build-collectors.mjs",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "member": "node src/cli.ts member"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.20",
+    "chart.js": "^4.6.4",
+    "hono": "^4.13.28",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

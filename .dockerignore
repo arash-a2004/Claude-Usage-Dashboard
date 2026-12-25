@@ -1,0 +1,8 @@
+*
+!package.json
+!package-lock.json
+!collector/**
+!scripts/**
+!public/**
+!src/**
+!pricing/**

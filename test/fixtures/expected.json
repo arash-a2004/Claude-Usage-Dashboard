@@ -1,0 +1,22 @@
+[
+  {
+    "sampleKey": "9979ed160c811c5d8bc26a4dd13be05d91e3657f76e672561f26ff9f25a391c5",
+    "occurredAt": "2020-02-12T10:11:12.123Z",
+    "model": "claude-opus-4-6",
+    "sessionKey": "16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4",
+    "inputTokens": 9000,
+    "outputTokens": 4500,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 750
+  },
+  {
+    "sampleKey": "b6d4e78240b8c21f2f5b559f7d21368c3c161df738d2c91e85a78e213bd9b05c",
+    "occurredAt": "2020-02-12T10:11:12.123Z",
+    "model": "claude-sonnet-4-6",
+    "sessionKey": "1b9342d91e352d3e5b6cc5e977eb21054dc5b1a3765feae5d3a8e2d0a813a780",
+    "inputTokens": 1100,
+    "outputTokens": 1650,
+    "cacheReadTokens": 2250,
+    "cacheWriteTokens": 25
+  }
+]

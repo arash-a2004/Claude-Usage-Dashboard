@@ -1,0 +1,13 @@
+services:
+  dashboard:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8086}:8086"
+    environment:
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?Set DASHBOARD_PASSWORD in .env before starting Compose}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8086}
+    volumes:
+      - dashboard-data:/data
+volumes:
+  dashboard-data:
