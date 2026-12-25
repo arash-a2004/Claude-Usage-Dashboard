@@ -1,18 +1,24 @@
-# Claude Usage Dashboard
+<div dir="rtl">
 
-See how much **Claude Code** each teammate uses, which models account for the most tokens, and what that usage would cost at API list prices. Run one self-hosted server and a small collector on each Mac, Linux machine, or Windows PC.
+# داشبورد مصرف Claude Code
 
-**No Anthropic API key required.** The collectors read local Claude Code usage records, not the Anthropic billing API. Prompts, responses, and tool contents stay on the device.
+ببینید هر عضو تیم چقدر از **Claude Code** استفاده می‌کند، کدام مدل‌ها بیشترین سهم را از مصرف توکن دارند و این میزان مصرف با تعرفه‌های رسمی API چقدر هزینه داشت. برای راه‌اندازی، سرور را روی زیرساخت خودتان اجرا کنید و روی رایانهٔ هر عضو تیم یک برنامهٔ سبک برای جمع‌آوری آمار نصب کنید. این برنامه روی macOS، لینوکس و ویندوز کار می‌کند.
 
-[Quick start](#quick-start) · [Connect a teammate](#connect-a-teammate) · [How collection works](#how-collection-works) · [Fetch usage data](#fetch-usage-data) · [Docker](#docker) · [Troubleshooting](#troubleshooting)
+**نیازی به کلید API شرکت Anthropic ندارید.** برنامه آمار مصرف را از فایل‌های محلی Claude Code می‌خواند، نه از API صورت‌حساب Anthropic. متن درخواست‌ها، پاسخ‌ها و محتوای ورودی و خروجی ابزارها روی دستگاه می‌ماند.
 
-![Overview showing seven days of token usage, estimated API cost, requests, active members, and monthly budget](docs/screenshots/overview.png)
+[شروع سریع](#quick-start) · [اتصال اعضای تیم](#connect-a-teammate) · [نحوهٔ جمع‌آوری آمار](#how-collection-works) · [دریافت آمار مصرف](#fetch-usage-data) · [داکر](#docker) · [عیب‌یابی](#troubleshooting)
 
-*All screenshots use synthetic data. The cards and chart follow the selected dates; the budget always tracks the current calendar month.*
+![نمای کلی مصرف توکن در هفت روز، هزینهٔ تخمینی API، تعداد درخواست‌ها، اعضای فعال و بودجهٔ ماهانه](docs/screenshots/overview.png)
 
-## Quick start
+*همهٔ تصاویر با داده‌های ساختگی تهیه شده‌اند. آمار کارت‌ها و نمودار با بازهٔ زمانی انتخابی تغییر می‌کند، اما بودجه همیشه مربوط به ماه تقویمی جاری است.*
 
-The server needs **Node.js 22.18+** (26 recommended) and npm. SQLite is built into Node. The browser UI and Chart.js are served locally.
+<a name="quick-start"></a>
+
+## شروع سریع
+
+برای اجرای سرور به **Node.js نسخهٔ ۲۲٫۱۸ یا بالاتر** و npm نیاز دارید. نسخهٔ ۲۶ را پیشنهاد می‌کنیم. SQLite در خود Node.js وجود دارد. سرور فایل‌های رابط کاربری و کتابخانهٔ Chart.js را هم به‌صورت محلی در اختیار مرورگر می‌گذارد.
+
+<div dir="ltr">
 
 ```sh
 git clone https://github.com/arash-a2004/Claude-Usage-Dashboard.git
@@ -21,59 +27,85 @@ npm ci
 npm start
 ```
 
-Open **[http://localhost:8086](http://localhost:8086)**. A new database starts empty. `npm start` builds the two downloadable installers, creates the SQLite schema, and seeds model prices.
+</div>
 
-1. Go to **Settings → Member access → Add member**. Give each person a unique name.
-2. Copy the personal install command for their OS, or copy the token for the interactive installation below. The token is shown **once**.
-3. Run the collector as the user who runs Claude Code. Check **Settings → Last upload**, then refresh **Overview**. The collector only sends data when it has samples to upload.
+نشانی **[http://localhost:8086](http://localhost:8086)** را باز کنید. پایگاه دادهٔ جدید در ابتدا هیچ آمار مصرفی ندارد. دستور `npm start` هر دو فایل نصب را برای دانلود آماده می‌کند، جدول‌های SQLite را می‌سازد و قیمت‌های اولیهٔ مدل‌ها را وارد می‌کند.
+
+۱. در **Settings** (تنظیمات)، بخش **Member access** (دسترسی اعضا) را باز کنید و **Add member** (افزودن عضو) را بزنید. برای هر نفر نامی یکتا انتخاب کنید.
+
+۲. دستور نصب اختصاصی هر نفر را متناسب با سیستم‌عاملشان کپی کنید. برای نصب تعاملی که در ادامه توضیح داده شده، به‌جای دستور نصب، توکن شخصی عضو را کپی کنید. این توکن **فقط یک بار** نمایش داده می‌شود.
+
+۳. برنامهٔ جمع‌آوری آمار را با همان حساب کاربری اجرا کنید که Claude Code را اجرا می‌کند. در **Settings** زمان **Last upload** (آخرین ارسال) را بررسی کنید و سپس صفحهٔ **Overview** (نمای کلی) را تازه‌سازی کنید. برنامه فقط وقتی داده‌ای برای ارسال داشته باشد با سرور تماس می‌گیرد.
 
 > [!IMPORTANT]
-> The defaults are for a local trial. Without `DASHBOARD_PASSWORD`, **anyone who can reach the server can administer it**. Before inviting teammates, [configure a reachable HTTPS address and password](#team-deployment). `localhost` on a teammate's computer points to their computer, not your server.
+> تنظیمات پیش‌فرض برای آزمایش روی رایانهٔ خودتان است. اگر `DASHBOARD_PASSWORD` را تعیین نکنید، **هر کسی که به سرور دسترسی شبکه‌ای داشته باشد می‌تواند آن را مدیریت کند**. پیش از دعوت از اعضای تیم، [رمز عبور و نشانی HTTPS در دسترس تیم را تنظیم کنید](#team-deployment). روی رایانهٔ هر عضو، `localhost` به همان رایانه اشاره می‌کند، نه به سرور شما.
 
-### Try a local preview without installing anything
+<a name="try-a-local-preview-without-installing-anything"></a>
 
-From the checkout, use one of these commands on a machine with Claude Code. Neither reads an install token, uploads data, nor changes sync state.
+### پیش‌نمایش محلی بدون نصب
+
+روی دستگاهی که Claude Code دارد، از پوشهٔ اصلی مخزن یکی از دستورهای زیر را اجرا کنید. این دستورها توکن نصب را نمی‌خوانند، داده‌ای نمی‌فرستند و وضعیت همگام‌سازی را تغییر نمی‌دهند.
+
+**macOS و لینوکس:**
+
+<div dir="ltr">
 
 ```sh
-# macOS / Linux
 python3 -I collector/posix/collector.py --preview
 ```
 
+</div>
+
+**ویندوز (PowerShell):**
+
+<div dir="ltr">
+
 ```powershell
-# Windows PowerShell
 powershell.exe -NoProfile -File .\collector\windows\collector.ps1 -Preview
 ```
 
-No transcripts yet? Try the bundled fixtures. Their timestamps are deliberately old, so this example expands the lookback **only for the fixture directory**:
+</div>
+
+اگر هنوز گفت‌وگویی روی دستگاه ذخیره نشده، از داده‌های آزمایشی همراه پروژه استفاده کنید. تاریخ این داده‌ها عمداً قدیمی است؛ به همین دلیل دستور زیر بازهٔ بررسی را **فقط برای پوشهٔ داده‌های آزمایشی** افزایش می‌دهد:
+
+<div dir="ltr">
 
 ```sh
 python3 -I collector/posix/collector.py --json --projects-dir test/fixtures/transcripts --days 30000
 ```
 
-Expected: [two deduplicated samples](test/fixtures/expected.json), totaling **19,275 tokens**. Preview output is an array; the collector wraps it in a `samples` object when uploading.
+</div>
 
-## Explore the dashboard
+پس از حذف موارد تکراری باید [دو رکورد](test/fixtures/expected.json) با مجموع **۱۹٬۲۷۵ توکن** ببینید. خروجی پیش‌نمایش یک آرایه است. هنگام ارسال، برنامه این آرایه را در فیلد `samples` یک شیء JSON قرار می‌دهد.
 
-**Members** compares each person's input, output, cache reads, cache writes, requests, sessions, cost, and last recorded activity. Click a row to investigate an individual change in usage.
+<a name="explore-the-dashboard"></a>
 
-![Team members with token counts by type, request and session totals, costs, and last activity](docs/screenshots/members.png)
+## آشنایی با داشبورد
 
-**Models** separates token share from cost. In this example Sonnet 4.6 accounts for 42.3% of tokens but costs less than Opus 4.6 at 32.7% of tokens.
+در صفحهٔ **Members** (اعضا) می‌توانید مصرف توکن‌های ورودی و خروجی، خواندن از کش و نوشتن در کش، تعداد درخواست‌ها و نشست‌ها، هزینه و زمان آخرین فعالیت ثبت‌شدهٔ هر نفر را با دیگران مقایسه کنید. برای بررسی تغییرات مصرف یک نفر، روی ردیف مربوط به آن عضو کلیک کنید.
 
-![Model table comparing token share and cost for five Claude models](docs/screenshots/models.png)
+![جدول اعضای تیم با تفکیک نوع توکن، تعداد درخواست‌ها و نشست‌ها، هزینه و آخرین فعالیت](docs/screenshots/members.png)
+
+صفحهٔ **Models** (مدل‌ها) سهم هر مدل از مصرف توکن را در کنار هزینهٔ آن نشان می‌دهد. در تصویر زیر، Sonnet 4.6 با سهم ۴۲٫۳ درصدی از توکن‌ها، هزینهٔ کمتری از Opus 4.6 با سهم ۳۲٫۷ درصدی دارد.
+
+![مقایسهٔ سهم مصرف توکن و هزینهٔ پنج مدل Claude](docs/screenshots/models.png)
 
 <details>
-<summary><strong>Member detail</strong> — daily usage, model split and weekday-by-hour heatmap</summary>
+<summary><strong>جزئیات هر عضو</strong> — مصرف روزانه، سهم مدل‌ها و نقشهٔ حرارتی درخواست‌ها به تفکیک روز هفته و ساعت</summary>
 
-Choose **Today** for hourly bars, **7 days** or **30 days** for daily bars, or a custom range of up to 366 days. The heatmap counts requests, not tokens.
+برای نمایش ساعتی مصرف، **Today** (امروز) و برای نمایش روزانه، **7 days** (۷ روز) یا **30 days** (۳۰ روز) را انتخاب کنید. می‌توانید بازه‌ای دلخواه تا ۳۶۶ روز هم تعیین کنید. نقشهٔ حرارتی تعداد **درخواست‌ها** را نشان می‌دهد، نه تعداد توکن‌ها.
 
-![Individual usage chart, per-model breakdown, and hourly request heatmap for a fictional member](docs/screenshots/member-activity.png)
+![نمودار مصرف یک عضو فرضی، تفکیک مصرف بر اساس مدل و نقشهٔ حرارتی ساعتی درخواست‌ها](docs/screenshots/member-activity.png)
 
 </details>
 
-## Team deployment
+<a name="team-deployment"></a>
 
-Copy [`.env.example`](.env.example) to `.env` in the project root. Set a strong, unique password and the origin teammates will use. For example, with a reverse proxy on the same host:
+## راه‌اندازی برای تیم
+
+در پوشهٔ اصلی پروژه، یک کپی از [`.env.example`](.env.example) با نام `.env` بسازید. یک رمز عبور قوی و منحصربه‌فرد و نشانی پایه‌ای را که اعضای تیم برای اتصال استفاده می‌کنند، در آن وارد کنید. برای نمونه، اگر پراکسی معکوس روی همان سرور اجرا می‌شود، تنظیمات می‌تواند به این شکل باشد:
+
+<div dir="ltr">
 
 ```dotenv
 HOST=127.0.0.1
@@ -83,21 +115,27 @@ PUBLIC_URL=https://usage.example.org
 DASHBOARD_PASSWORD=replace-with-a-long-random-password
 ```
 
-| Setting | Default | What it controls |
+</div>
+
+| متغیر | مقدار پیش‌فرض | کاربرد |
 | --- | --- | --- |
-| `HOST` | `127.0.0.1` | Node's bind address. Only bind `0.0.0.0` if the network is protected. |
-| `PORT` | `8086` | HTTP listener port. |
-| `DATABASE_PATH` | `./data/dashboard.sqlite` | Persistent file used by both the server and CLI. |
-| `PUBLIC_URL` | `http://localhost:<PORT>` | Origin embedded in install commands. No path, credentials, or query string. |
-| `DASHBOARD_PASSWORD` | unset | Shared administrator password, separate from individual upload tokens. |
+| `HOST` | `127.0.0.1` | نشانی‌ای که Node.js روی آن به درخواست‌ها گوش می‌دهد. فقط در شبکهٔ محافظت‌شده از `0.0.0.0` استفاده کنید. |
+| `PORT` | `8086` | درگاه دریافت درخواست‌های HTTP. |
+| `DATABASE_PATH` | `./data/dashboard.sqlite` | مسیر فایل پایگاه داده که سرور و ابزار خط فرمان هر دو از آن استفاده می‌کنند. |
+| `PUBLIC_URL` | `http://localhost:<PORT>` | نشانی پایهٔ سرور در دستورهای نصب. نباید شامل مسیر، اطلاعات ورود یا پارامترهای جست‌وجو باشد. |
+| `DASHBOARD_PASSWORD` | تعیین نشده | رمز عبور مشترک مدیران داشبورد که از توکن شخصی ارسال آمار هر عضو جداست. |
 
-Environment variables override `.env`. Restart after making changes. Node serves HTTP; configure TLS on the reverse proxy and forward requests to the Node port. `PUBLIC_URL` does not configure DNS or TLS. An HTTPS public URL marks the session cookie `Secure`, so sign in over HTTPS.
+متغیرهای محیطی بر مقادیر فایل `.env` اولویت دارند. پس از تغییر تنظیمات، سرور را دوباره راه‌اندازی کنید. Node.js درخواست‌ها را از طریق HTTP دریافت می‌کند. TLS را روی پراکسی معکوس تنظیم کنید و درخواست‌ها را به درگاه Node.js بفرستید. تعیین `PUBLIC_URL` به‌تنهایی DNS یا TLS را تنظیم نمی‌کند. اگر نشانی عمومی با HTTPS آغاز شود، کوکی نشست ویژگی `Secure` می‌گیرد؛ بنابراین باید از طریق HTTPS وارد شوید.
 
-The collectors accept HTTPS or HTTP on `localhost`, loopback IPs, private IPv4 addresses (RFC 1918), and unique-local IPv6 addresses. **Prefer HTTPS even on a LAN.** Plain HTTP leaves tokens and downloads exposed to interception. Use a trusted installer source and keep the service private.
+برنامهٔ جمع‌آوری آمار اتصال HTTPS را می‌پذیرد. اتصال HTTP فقط برای `localhost`، نشانی‌های بازگشتی (loopback)، نشانی‌های خصوصی IPv4 طبق RFC 1918 و نشانی‌های محلی یکتای IPv6 مجاز است. **حتی در شبکهٔ داخلی هم از HTTPS استفاده کنید.** در اتصال HTTP بدون رمزنگاری، امکان شنود توکن‌ها و فایل‌های دانلودی وجود دارد. فایل نصب را از منبعی معتبر بگیرید و دسترسی به سرویس را به شبکهٔ خصوصی محدود کنید.
 
-### Manage members from the terminal
+<a name="manage-members-from-the-terminal"></a>
 
-The CLI reads the same database and `.env` as the server. Use a name or numeric ID for rename, rotate, and revoke. Choose the ID from `list` rather than assuming it is `1`.
+### مدیریت اعضا از طریق خط فرمان
+
+ابزار خط فرمان از همان پایگاه داده و فایل `.env` سرور استفاده می‌کند. برای تغییر نام، تعویض توکن یا لغو دسترسی می‌توانید نام یا شناسهٔ عددی عضو را وارد کنید. شناسه را از خروجی `list` بردارید؛ فرض نکنید که حتماً `1` است.
+
+<div dir="ltr">
 
 ```sh
 node src/cli.ts member add "Alex Chen"
@@ -107,40 +145,54 @@ node src/cli.ts member rotate "Alex C."
 node src/cli.ts member revoke "Alex C."
 ```
 
-**Rotate** replaces the token immediately and re-enables a revoked member. Reinstall with the new token. **Revoke** stops uploads without deleting history or uninstalling anything on the device. Both actions are also available in Settings.
+</div>
 
-## Connect a teammate
+گزینهٔ **Rotate** بلافاصله توکن قبلی را با توکن جدید جایگزین می‌کند. اگر دسترسی عضو قبلاً لغو شده باشد، این گزینه دوباره آن را فعال می‌کند. پس از تعویض توکن، نصب را با توکن جدید تکرار کنید. گزینهٔ **Revoke** امکان ارسال آمار را می‌گیرد، اما سابقهٔ مصرف را پاک نمی‌کند و برنامه را از دستگاه برنمی‌دارد. هر دو گزینه در **Settings** هم در دسترس‌اند.
 
-The generated one-line command downloads and runs the installer. Share it privately: it contains a personal token and may be stored in shell history. To avoid entering a token on the command line, download the installer and use its interactive prompt instead. Run as the current user, not as root or Administrator.
+<a name="connect-a-teammate"></a>
 
-Both installers read `CLAUDE_USAGE_URL` (the server origin) and `CLAUDE_USAGE_TOKEN` (the **member** token) if supplied. Neither requires the dashboard password or an Anthropic API key. Review a preview with a teammate before rolling out to the team.
+## اتصال اعضای تیم
 
-### macOS and Linux
+دستور یک‌خطی داشبورد فایل نصب را دانلود و اجرا می‌کند. **این دستور را خصوصی ارسال کنید**؛ حاوی توکن شخصی عضو است و ممکن است در تاریخچهٔ خط فرمان بماند. اگر نمی‌خواهید توکن را در خط فرمان وارد کنید، فایل نصب را دانلود کنید و وقتی برنامه از شما توکن خواست آن را وارد کنید. نصب را با حساب کاربری عادی خودتان انجام دهید، نه با حساب `root` یا `Administrator`.
 
-Requires Bash 3.2+ and Python 3.6+ with the standard library. Replace the example origin with the address from your manager. Save the built installer to a file; do not pipe it into Bash.
+هر دو برنامهٔ نصب، در صورت وجود، مقدار `CLAUDE_USAGE_URL` (نشانی پایهٔ سرور) و `CLAUDE_USAGE_TOKEN` (توکن شخصی **عضو**) را از متغیرهای محیطی می‌خوانند. به رمز عبور داشبورد یا کلید API شرکت Anthropic نیازی نیست. پیش از نصب برای کل تیم، پیش‌نمایش داده‌های ارسالی را با یکی از اعضا بررسی کنید.
+
+<a name="macos-and-linux"></a>
+
+### نصب روی macOS و لینوکس
+
+به Bash نسخهٔ ۳٫۲ یا بالاتر و Python نسخهٔ ۳٫۶ یا بالاتر با کتابخانهٔ استاندارد آن نیاز دارید. نشانی نمونه را با نشانی‌ای که از مدیر تیم گرفته‌اید جایگزین کنید. برنامهٔ نصب را در یک فایل ذخیره کنید و خروجی دانلود را مستقیماً به Bash ندهید.
+
+<div dir="ltr">
 
 ```sh
 export CLAUDE_USAGE_URL=https://usage.example.org
 curl -fsS "$CLAUDE_USAGE_URL/download/install.sh" -o install.sh
-bash install.sh --no-schedule     # fresh install; prompts for your token
-bash install.sh --run --preview   # inspect the eight outgoing fields locally
-bash install.sh --run --full      # send the last seven days now
-bash install.sh                   # re-enter the token to enable the schedule
+bash install.sh --no-schedule     # نصب اولیه و دریافت توکن بدون فعال‌سازی زمان‌بندی
+bash install.sh --run --preview   # بررسی محلی هشت فیلد ارسالی
+bash install.sh --run --full      # ارسال فوری آمار هفت روز گذشته
+bash install.sh                   # ورود دوبارهٔ توکن برای فعال‌سازی زمان‌بندی
 bash install.sh --status
 ```
 
-For direct installation after review, run `bash install.sh` once. The installer also accepts `--url` and `--token`. `--no-schedule` does not disable an already installed job.
+</div>
 
-| OS | Installation directory | Schedule |
+اگر بررسی را انجام داده‌اید و می‌خواهید مستقیماً نصب کنید، کافی است یک بار `bash install.sh` را اجرا کنید. برنامهٔ نصب گزینه‌های `--url` و `--token` را هم می‌پذیرد. گزینهٔ `--no-schedule` زمان‌بندی‌ای را که از قبل فعال بوده غیرفعال نمی‌کند.
+
+| سیستم‌عامل | پوشهٔ نصب | زمان‌بندی اجرا |
 | --- | --- | --- |
-| macOS | `~/Library/Application Support/ClaudeUsageDashboard/` | launchd agent `com.claude-usage-dashboard.collector`, at load and every 30 minutes |
-| Linux | `~/.local/share/claude-usage-dashboard/` | systemd user timer `claude-usage-dashboard.timer` or cron every 30 minutes |
+| macOS | `~/Library/Application Support/ClaudeUsageDashboard/` | عامل `launchd` با نام `com.claude-usage-dashboard.collector` هنگام بارگذاری و سپس هر ۳۰ دقیقه اجرا می‌شود. |
+| لینوکس | `~/.local/share/claude-usage-dashboard/` | هر ۳۰ دقیقه با تایمر کاربری `systemd` به نام `claude-usage-dashboard.timer` یا با `cron`. |
 
-User services may require a logged-in session. To remove the job, collector, configuration, and state, run `bash install.sh --uninstall`. Download the installer again if necessary.
+برای اجرای سرویس‌های کاربری ممکن است لازم باشد کاربر وارد سیستم شده باشد. برای حذف زمان‌بندی، برنامه، تنظیمات و وضعیت همگام‌سازی، دستور `bash install.sh --uninstall` را اجرا کنید. در صورت نیاز فایل نصب را دوباره دانلود کنید.
 
-### Windows
+<a name="windows"></a>
 
-Requires Windows PowerShell 5.1 and Task Scheduler. The Windows installer enables scheduling immediately. For a preview **before** installation, use the [source preview](#try-a-local-preview-without-installing-anything) above. From PowerShell:
+### نصب روی ویندوز
+
+به Windows PowerShell نسخهٔ ۵٫۱ و Task Scheduler نیاز دارید. برنامهٔ نصب ویندوز زمان‌بندی را بلافاصله فعال می‌کند. برای دیدن پیش‌نمایش **پیش از نصب**، از [دستور اجرای مستقیم از پوشهٔ مخزن](#try-a-local-preview-without-installing-anything) استفاده کنید. برای نصب، نشانی نمونه را جایگزین کنید و دستورهای زیر را در PowerShell اجرا کنید:
+
+<div dir="ltr">
 
 ```powershell
 $env:CLAUDE_USAGE_URL = 'https://usage.example.org'
@@ -148,7 +200,13 @@ Invoke-WebRequest "$env:CLAUDE_USAGE_URL/download/install.cmd" -OutFile .\instal
 .\install.cmd
 ```
 
-Enter the member token at the prompt. The `ClaudeUsageDashboard` task runs as the current user about a minute after installation, at logon, and every 30 minutes. Scheduler arguments contain no token.
+</div>
+
+وقتی برنامه از شما توکن خواست، توکن شخصی عضو را وارد کنید. وظیفهٔ `ClaudeUsageDashboard` با حساب کاربر فعلی حدود یک دقیقه پس از نصب، هنگام ورود به ویندوز و هر ۳۰ دقیقه اجرا می‌شود. توکن در آرگومان‌های Task Scheduler قرار نمی‌گیرد.
+
+برای مشاهدهٔ پیش‌نمایش، ارسال کامل آمار بازهٔ پیش‌فرض و بررسی وضعیت زمان‌بندی، به‌ترتیب از دستورهای زیر استفاده کنید:
+
+<div dir="ltr">
 
 ```powershell
 $dir = Join-Path $env:LOCALAPPDATA 'ClaudeUsageDashboard'
@@ -157,10 +215,14 @@ powershell.exe -NoProfile -File "$dir\collector.ps1" -Full
 Get-ScheduledTaskInfo -TaskName ClaudeUsageDashboard
 ```
 
-<details>
-<summary>Uninstall on Windows</summary>
+</div>
 
-Run as the installing user:
+<details>
+<summary>حذف برنامه از ویندوز</summary>
+
+دستورهای زیر را با همان حساب کاربری اجرا کنید که برنامه را نصب کرده است:
+
+<div dir="ltr">
 
 ```powershell
 Unregister-ScheduledTask -TaskName ClaudeUsageDashboard -Confirm:$false
@@ -168,54 +230,75 @@ $dir = Join-Path $env:LOCALAPPDATA 'ClaudeUsageDashboard'
 'collector.ps1','config.json','state.json' | ForEach-Object { Remove-Item -LiteralPath (Join-Path $dir $_) -ErrorAction SilentlyContinue }
 ```
 
+</div>
+
 </details>
 
-## How collection works
+<a name="how-collection-works"></a>
 
-```text
-Claude Code on each device              Your server                    Browser or script
-~/.claude/projects/**/*.jsonl           Node.js + Hono                  Dashboard session
-  → read assistant usage locally        POST /api/ingest/samples       GET /api/stats/*
-  → merge duplicates and hash IDs  ───► validate → upsert into SQLite ───► aggregate by date,
-  → send metadata with member token     join current model prices           member or model
-```
+## نحوهٔ جمع‌آوری آمار
 
-1. **Find transcripts.** The [Python](collector/posix/collector.py) and [PowerShell](collector/windows/collector.ps1) collectors scan `~/.claude/projects/**/*.jsonl` (`%USERPROFILE%\.claude\projects` on Windows). Set `CLAUDE_CONFIG_DIR` to the **parent** of `projects`, or pass `--projects-dir` / `-ProjectsDir` directly. macOS retains a custom config directory when scheduling. For other schedulers, ensure the variable is available to the job.
-2. **Filter locally.** Read one JSON record per line. Keep `type: "assistant"` records with `message.id` and `message.usage` in the last seven days, allowing ten minutes of forward clock skew. Ignore malformed rows, invalid counts and `<synthetic>` models.
-3. **Deduplicate.** Streaming updates can repeat a message ID. The collector and server retain the earliest timestamp and the maximum of each token counter for that member and message. Replaying a batch does not create additional requests.
-4. **Upload changes.** Send `POST /api/ingest/samples` with `Authorization: Bearer <member token>` and `Content-Type: application/json`. Each body is `{ "samples": [...] }` with 1–500 entries and a 2 MiB limit. The server derives the member from the token, not a client-supplied name.
-5. **Checkpoint.** `state.json` tracks hashed file paths, sizes, and modification times. Unchanged files are skipped. State advances only after every upload batch succeeds. Missing or corrupt state triggers a rescan.
+| روی دستگاه هر عضو | روی سرور شما | در مرورگر یا اسکریپت |
+| --- | --- | --- |
+| برنامه فایل‌های محلی Claude Code را می‌خواند، موارد تکراری را ادغام می‌کند و شناسه‌ها را هش می‌کند. | سرور Node.js و Hono داده‌ها را اعتبارسنجی می‌کند، رکوردهای SQLite را می‌سازد یا به‌روز می‌کند و قیمت فعلی مدل‌ها را در محاسبات به کار می‌برد. | کاربر با نشست داشبورد آمار را به تفکیک تاریخ، عضو یا مدل می‌گیرد. |
+| `~/.claude/projects/**/*.jsonl` | `POST /api/ingest/samples` | `GET /api/stats/*` |
 
-### What leaves the device
+۱. **پیدا کردن فایل‌های گفت‌وگو:** نسخه‌های [پایتون](collector/posix/collector.py) و [پاورشل](collector/windows/collector.ps1) فایل‌های `~/.claude/projects/**/*.jsonl` را بررسی می‌کنند. در ویندوز این فایل‌ها زیر پوشهٔ `%USERPROFILE%\.claude\projects` قرار دارند. برای تغییر مسیر، `CLAUDE_CONFIG_DIR` را روی پوشهٔ **والد** `projects` تنظیم کنید یا مسیر خود پوشهٔ `projects` را با `--projects-dir` یا `-ProjectsDir` بدهید. در macOS مسیر سفارشی تنظیمات هنگام زمان‌بندی حفظ می‌شود. در سایر سیستم‌ها مطمئن شوید که برنامهٔ زمان‌بندی‌شده به متغیر محیطی دسترسی دارد.
 
-| Payload field | Source in a Claude Code record |
+۲. **پالایش روی دستگاه:** برنامه هر خط را به‌عنوان یک رکورد JSON می‌خواند. فقط رکوردهای هفت روز گذشته با `type: "assistant"` را نگه می‌دارد که `message.id` و `message.usage` داشته باشند. برای جبران اختلاف ساعت دستگاه‌ها، زمان‌هایی تا ۱۰ دقیقه جلوتر از زمان فعلی را هم می‌پذیرد. خط‌های خراب، شمارنده‌های نامعتبر و مدل‌های `<synthetic>` نادیده گرفته می‌شوند.
+
+۳. **حذف موارد تکراری:** هنگام دریافت تدریجی پاسخ، ممکن است یک شناسهٔ پیام چند بار ثبت شود. برنامه و سرور برای هر عضو و هر پیام، اولین زمان ثبت و بیشترین مقدار هر شمارندهٔ توکن را نگه می‌دارند. ارسال دوبارهٔ یک بسته، تعداد درخواست‌ها را افزایش نمی‌دهد.
+
+۴. **ارسال تغییرات:** برنامه داده‌ها را با درخواست `POST /api/ingest/samples` و سرآیندهای `Authorization: Bearer <member token>` و `Content-Type: application/json` می‌فرستد. بدنهٔ هر درخواست با ساختار `{ "samples": [...] }` شامل ۱ تا ۵۰۰ رکورد است و نباید از ۲ مِبی‌بایت (MiB) بزرگ‌تر باشد. سرور هویت عضو را از روی توکن تشخیص می‌دهد، نه از روی نامی که دستگاه می‌فرستد.
+
+۵. **ثبت وضعیت همگام‌سازی:** فایل `state.json` هش مسیر فایل‌ها، اندازه و زمان آخرین تغییرشان را نگه می‌دارد. برنامه فایل‌های بدون تغییر را رد می‌کند و فقط پس از ارسال موفق همهٔ بسته‌ها وضعیت را به‌روز می‌کند. اگر فایل وضعیت وجود نداشته باشد یا خراب شده باشد، برنامه فایل‌ها را دوباره بررسی می‌کند.
+
+<a name="what-leaves-the-device"></a>
+
+### چه داده‌هایی از دستگاه خارج می‌شوند؟
+
+| فیلد ارسالی | منبع در رکورد Claude Code |
 | --- | --- |
-| `sampleKey` | SHA-256 hex of `message.id` |
-| `sessionKey` | SHA-256 hex of `sessionId`, or the filename without `.jsonl` when missing |
-| `occurredAt` | `timestamp`, normalized to UTC milliseconds |
-| `model` | `message.model`, or `unknown` |
+| `sampleKey` | هش SHA-256 از `message.id` به‌صورت رشتهٔ هگزادسیمال |
+| `sessionKey` | هش SHA-256 از `sessionId` به‌صورت رشتهٔ هگزادسیمال؛ اگر شناسه موجود نباشد، نام فایل بدون پسوند `.jsonl` مبنای هش است. |
+| `occurredAt` | زمان `timestamp` بر حسب میلی‌ثانیه و بر مبنای UTC |
+| `model` | مقدار `message.model` یا در صورت نبود آن، `unknown` |
 | `inputTokens` | `message.usage.input_tokens` |
 | `outputTokens` | `message.usage.output_tokens` |
 | `cacheReadTokens` | `message.usage.cache_read_input_tokens` |
 | `cacheWriteTokens` | `message.usage.cache_creation_input_tokens` |
 
-Missing counters default to zero. The collector does **not** send prompts, responses, tool inputs or outputs, file paths, project names, or raw session/message IDs. The hashes are stable pseudonyms, not anonymity: the server associates requests with a named member.
+اگر شمارنده‌ای وجود نداشته باشد، مقدار آن صفر در نظر گرفته می‌شود. برنامه متن درخواست‌ها و پاسخ‌ها، ورودی و خروجی ابزارها، مسیر فایل‌ها، نام پروژه‌ها یا شناسهٔ خام نشست‌ها و پیام‌ها را **ارسال نمی‌کند**. هش‌ها جایگزین‌های ثابتی برای شناسه‌ها هستند، اما مصرف را ناشناس نمی‌کنند؛ سرور هر درخواست را به یک عضو مشخص نسبت می‌دهد.
 
-The server stores a SHA-256 digest of each random 32-byte member token. The collector stores the bearer token in a private `config.json` (mode `0600` on Unix, restricted directory ACL on Windows). Protect the database, backups, and proxy logs. Do not log authorization headers or request bodies. Usage history is retained until removed from storage.
+سرور فقط هش SHA-256 توکن تصادفی ۳۲ بایتی هر عضو را ذخیره می‌کند. برنامهٔ روی دستگاه، خود توکن را در فایل خصوصی `config.json` نگه می‌دارد. در یونیکس سطح دسترسی فایل `0600` است و در ویندوز دسترسی به پوشه با فهرست کنترل دسترسی (ACL) محدود می‌شود. از پایگاه داده، نسخه‌های پشتیبان و گزارش‌های پراکسی محافظت کنید. سرآیندهای احراز هویت یا بدنهٔ درخواست‌ها را در گزارش‌ها ثبت نکنید. سابقهٔ مصرف تا زمانی که از فضای ذخیره‌سازی حذف نشود باقی می‌ماند.
 
-## Fetch usage data
+<a name="fetch-usage-data"></a>
 
-There are two ways to read usage: **preview local records** on a device, or **query aggregated statistics** on the server. A member token can upload only; it cannot read team statistics.
+## دریافت آمار مصرف
 
-### Local JSON and manual backfill
+دو راه برای دیدن آمار دارید: **پیش‌نمایش رکوردهای محلی** روی دستگاه یا **دریافت آمار تجمیعی** از سرور. توکن شخصی عضو فقط برای ارسال داده است و اجازهٔ خواندن آمار تیم را نمی‌دهد.
+
+<a name="local-json-and-manual-backfill"></a>
+
+### دریافت خروجی JSON محلی و ارسال دستی سوابق
+
+در macOS و لینوکس:
+
+<div dir="ltr">
 
 ```sh
-# Read local metadata as JSON without uploading or changing state
+# خواندن فراداده‌های محلی بدون ارسال یا تغییر وضعیت همگام‌سازی
 bash install.sh --run --json --projects-dir "$HOME/.claude/projects"
 
-# Upload a 30-day backfill, including unchanged files
+# ارسال سوابق ۳۰ روز گذشته، شامل فایل‌های بدون تغییر
 bash install.sh --run --full --days 30
 ```
+
+</div>
+
+در ویندوز:
+
+<div dir="ltr">
 
 ```powershell
 $collector = Join-Path $env:LOCALAPPDATA 'ClaudeUsageDashboard\collector.ps1'
@@ -223,11 +306,17 @@ powershell.exe -NoProfile -File $collector -Json -ProjectsDir "$HOME\.claude\pro
 powershell.exe -NoProfile -File $collector -Full -Days 30
 ```
 
-`--full` / `-Full` ignores file fingerprints, **not** the date window. Use `--days N` / `-Days N` to extend the window. Only locally retained transcripts can be recovered.
+</div>
 
-### Dashboard API
+گزینه‌های `--full` و `-Full` باعث می‌شوند برنامه حتی فایل‌های بدون تغییر را هم بررسی کند، اما **محدودیت زمانی را برنمی‌دارند**. برای افزایش بازه از `--days N` یا `-Days N` استفاده کنید. فقط سوابقی قابل بازیابی‌اند که فایل‌هایشان هنوز روی دستگاه موجود باشد.
 
-For an unprotected **local trial**, fetch totals and daily usage with curl:
+<a name="dashboard-api"></a>
+
+### رابط برنامه‌نویسی داشبورد (API)
+
+برای **آزمایش محلی بدون رمز عبور**، با دستورهای زیر آمار کلی، آمار اعضا و مصرف روزانه را دریافت کنید:
+
+<div dir="ltr">
 
 ```sh
 BASE=http://127.0.0.1:8086
@@ -239,7 +328,11 @@ curl -fsSG "$BASE/api/stats/series" \
   --data-urlencode 'bucket=day' --data-urlencode 'tz=0' --data-urlencode 'byModel=1'
 ```
 
-Replace the example dates with a range containing uploads. Omit both bounds for all stored history. A summary for the [two fixture records](test/fixtures/expected.json) uploaded under one member looks like this:
+</div>
+
+تاریخ‌های نمونه را با بازه‌ای جایگزین کنید که برای آن آمار ارسال شده باشد. اگر `from` و `to` را هر دو حذف کنید، کل سابقهٔ ذخیره‌شده را می‌گیرید. اگر [دو رکورد آزمایشی](test/fixtures/expected.json) را برای یک عضو ارسال کنید، پاسخ خلاصهٔ آماری به این شکل خواهد بود:
+
+<div dir="ltr">
 
 ```json
 {
@@ -257,7 +350,11 @@ Replace the example dates with a range containing uploads. Omit both bounds for 
 }
 ```
 
-For a **password-protected server**, `POST /api/login` with JSON `{ "password": "…" }`, retain the returned `cud_session` cookie, and `POST /api/logout` when done. The following Python 3 example prompts for the password, keeps the cookie in memory, and prints a per-member breakdown for the last seven days. Set `CLAUDE_USAGE_URL` to your trusted HTTPS origin first.
+</div>
+
+برای اتصال به **سرور دارای رمز عبور**، درخواست `POST /api/login` را با بدنهٔ JSON به شکل `{ "password": "…" }` بفرستید، کوکی `cud_session` را از پاسخ نگه دارید و در پایان `POST /api/logout` را فراخوانی کنید. نمونهٔ زیر با پایتون ۳ رمز عبور را از شما می‌پرسد، کوکی را در حافظه نگه می‌دارد و آمار هفت روز گذشته را به تفکیک عضو چاپ می‌کند. پیش از اجرا، `CLAUDE_USAGE_URL` را روی نشانی HTTPS سرور مورد اعتمادتان تنظیم کنید.
+
+<div dir="ltr">
 
 ```python
 import getpass, http.cookiejar, json, os, urllib.parse, urllib.request
@@ -274,7 +371,7 @@ def api(path, body=None):
     with client.open(request, timeout=15) as response:
         return json.load(response)
 
-api('login', {'password': getpass.getpass('Dashboard password: ')})
+api('login', {'password': getpass.getpass('رمز عبور داشبورد: ')})
 try:
     now = datetime.now(timezone.utc)
     query = urllib.parse.urlencode({'from': (now - timedelta(days=7)).isoformat(),
@@ -285,29 +382,39 @@ finally:
     api('logout', {})
 ```
 
-| GET endpoint | Response | Optional grouping / filter |
+</div>
+
+| مسیر درخواست `GET` | پاسخ | گروه‌بندی یا فیلتر اختیاری |
 | --- | --- | --- |
-| `/api/stats/summary` | Totals, active members and distinct sessions | Team-wide |
-| `/api/stats/members` | `members[]` including inactive members and IDs | Team-wide |
-| `/api/stats/models` | `models[]` with token counts and costs | `memberId` |
-| `/api/stats/series` | `points[]` with wall-clock bucket labels | `bucket=day` or `hour`, `byModel=1`, `memberId`, `tz` |
-| `/api/stats/activity` | `cells[]` with weekday (Sunday = 0), hour and requests | `memberId`, `tz` |
+| `/api/stats/summary` | مجموع مصرف، تعداد اعضای فعال و نشست‌های یکتا | کل تیم |
+| `/api/stats/members` | آرایهٔ `members[]` شامل اعضای غیرفعال و شناسهٔ اعضا | کل تیم |
+| `/api/stats/models` | آرایهٔ `models[]` شامل تعداد توکن‌ها و هزینه‌ها | `memberId` |
+| `/api/stats/series` | آرایهٔ `points[]` با برچسب بازه‌ها بر اساس ساعت محلی | `bucket=day` یا `bucket=hour`، `byModel=1`، `memberId`، `tz` |
+| `/api/stats/activity` | آرایهٔ `cells[]` شامل روز هفته (یکشنبه = ۰)، ساعت و تعداد درخواست‌ها | `memberId`، `tz` |
 
-All five accept ISO timestamps with a timezone: `from` is **inclusive**, `to` is **exclusive**. `tz` is a fixed offset in minutes east of UTC (e.g. `210` for UTC+03:30); it changes bucket labels, not range boundaries. The dashboard uses the browser's local dates. A single fixed offset may shift buckets across daylight-saving transitions. Empty buckets are omitted by the API.
+هر پنج مسیر زمان را در قالب ISO همراه با منطقهٔ زمانی می‌پذیرند. بازه **شامل زمان شروع** (`from`) است، اما **زمان پایان** (`to`) را شامل نمی‌شود. پارامتر `tz` اختلاف ثابت زمان محلی با UTC را بر حسب دقیقه مشخص می‌کند. برای مثال، برای `UTC+03:30` مقدار `210` را وارد کنید. این پارامتر برچسب بازه‌های گروه‌بندی را تغییر می‌دهد، نه مرزهای زمانی درخواست را.
 
-`GET /api/auth` reports `passwordProtected` and `loggedIn`. Dashboard sessions are HttpOnly, expire after 12 hours, and disappear on restart. This is one shared administrator role, not a read-only analytics account. `GET /api/health` is public.
+داشبورد از تاریخ محلی مرورگر استفاده می‌کند. در مناطقی که ساعت تابستانی دارند، استفاده از یک اختلاف ثابت ممکن است هنگام تغییر ساعت، برخی داده‌ها را در بازهٔ مجاور قرار دهد. API بازه‌های خالی را در پاسخ نمی‌آورد.
 
-## Interpreting costs
+مسیر `GET /api/auth` وضعیت `passwordProtected` و `loggedIn` را برمی‌گرداند. کوکی نشست داشبورد از نوع `HttpOnly` است. نشست‌ها پس از ۱۲ ساعت منقضی می‌شوند و با راه‌اندازی مجدد سرور از بین می‌روند. همهٔ کاربران داشبورد از یک نقش مدیریتی مشترک استفاده می‌کنند؛ حساب جداگانه‌ای با دسترسی فقط‌خواندنی برای مشاهدهٔ آمار وجود ندارد. مسیر `GET /api/health` عمومی است.
 
-`totalTokens` is the sum of all four counters. Each counter is multiplied by its model's USD-per-million rate and divided by 1,000,000. **This is equivalent API cost, not a Pro/Max bill or a measurement of remaining quota.** The monthly budget is a visual target, not an enforced spending cap.
+<a name="interpreting-costs"></a>
 
-- `costUsd: null` means there was usage but no matching price. Mixed totals exclude unpriced requests; check `unpricedRequests` before reporting a total. Empty ranges have zero cost.
-- Add exact model IDs in **Settings → Model prices**. Prices are applied to all dates, including previous usage. The [seed file](pricing/pricing.json) loads once and records sources and verification dates.
-- Fable 5.2, Opus 5.6, Sonnet 5.6, and Haiku 5.5 were checked against [Claude pricing](https://claude.com/pricing) on 2026-12-25. Other rates are prior LiteLLM estimates. Five-minute write rates may undercount one-hour writes. Long-context or fast-mode premiums, discounts, and taxes are not modeled.
+## هزینه‌ها چطور محاسبه می‌شوند؟
 
-## Docker
+مقدار `totalTokens` مجموع چهار شمارندهٔ ورودی، خروجی، خواندن از کش و نوشتن در کش است. برای محاسبهٔ هزینه، مقدار هر شمارنده در نرخ دلاری همان مدل برای یک میلیون توکن ضرب و بر ۱٬۰۰۰٬۰۰۰ تقسیم می‌شود. مجموع این چهار مبلغ **هزینهٔ معادل استفاده از API است، نه مبلغ صورت‌حساب اشتراک Pro یا Max و نه میزان سهمیهٔ باقی‌مانده**. بودجهٔ ماهانه فقط یک هدف برای مقایسه است و جلوی مصرف بیشتر را نمی‌گیرد.
 
-Set `DASHBOARD_PASSWORD` and `PUBLIC_URL` in `.env`, then run:
+- مقدار `costUsd: null` یعنی مصرف ثبت شده، اما قیمتی برای آن پیدا نشده است. اگر فقط بخشی از درخواست‌ها قیمت داشته باشند، مبلغ کل فقط همان بخش را پوشش می‌دهد. پیش از گزارش هزینهٔ کل، مقدار `unpricedRequests` را بررسی کنید. هزینهٔ بازهٔ بدون مصرف صفر است.
+- در بخش **Model prices** (قیمت مدل‌ها) از صفحهٔ **Settings**، شناسهٔ دقیق هر مدل را وارد کنید. تغییر قیمت‌ها روی همهٔ تاریخ‌ها، از جمله مصرف گذشته، اعمال می‌شود. [فایل قیمت‌های اولیه](pricing/pricing.json) فقط یک بار بارگذاری می‌شود و شامل منابع و تاریخ بررسی قیمت‌هاست.
+- قیمت مدل‌های Fable 5.2، Opus 5.6، Sonnet 5.6 و Haiku 5.5 در تاریخ ۲۵ دسامبر ۲۰۲۶ با [تعرفه‌های Claude](https://claude.com/pricing) تطبیق داده شده است. سایر نرخ‌ها برآوردهای قبلی LiteLLM هستند. استفاده از نرخ نوشتن در کش پنج‌دقیقه‌ای ممکن است هزینهٔ نوشتن در کش یک‌ساعته را کمتر از واقع نشان دهد. هزینهٔ اضافهٔ متن‌های طولانی یا حالت سریع، تخفیف‌ها و مالیات در محاسبات لحاظ نشده‌اند.
+
+<a name="docker"></a>
+
+## اجرا با داکر
+
+در فایل `.env` مقادیر `DASHBOARD_PASSWORD` و `PUBLIC_URL` را تنظیم کنید و سپس دستورهای زیر را اجرا کنید:
+
+<div dir="ltr">
 
 ```sh
 docker compose up -d --build
@@ -315,30 +422,44 @@ docker compose exec dashboard node src/cli.ts member list
 docker compose logs dashboard
 ```
 
-[Compose](compose.yaml) requires a password, publishes to `127.0.0.1` by default, and stores SQLite in a named volume mounted at `/data`. Use `BIND_ADDRESS` for a different host interface. If you change the published `PORT`, update `PUBLIC_URL` too. The container runs as `node` on `0.0.0.0:8086` internally.
+</div>
 
-`docker compose down` stops the stack and preserves the named volume. Back up with SQLite's online backup mechanism or stop the server before copying database files, including WAL sidecars. Do not share the live database file across hosts.
+در [پیکربندی Compose](compose.yaml) تعیین رمز عبور الزامی است. سرویس به‌طور پیش‌فرض فقط روی نشانی `127.0.0.1` میزبان در دسترس است. پایگاه دادهٔ SQLite در یک فضای ذخیره‌سازی نام‌دار (volume) متصل به مسیر `/data` قرار می‌گیرد. برای تغییر رابط شبکهٔ میزبان از `BIND_ADDRESS` استفاده کنید. اگر درگاه منتشرشده روی میزبان (`PORT`) را تغییر دادید، `PUBLIC_URL` را هم به‌روز کنید. داخل کانتینر، برنامه با کاربر `node` روی `0.0.0.0:8086` اجرا می‌شود.
 
-## Troubleshooting
+دستور `docker compose down` سرویس‌ها را متوقف می‌کند، اما فضای ذخیره‌سازی نام‌دار را نگه می‌دارد. برای پشتیبان‌گیری از قابلیت پشتیبان‌گیری آنلاین SQLite استفاده کنید یا ابتدا سرور را متوقف و سپس فایل‌های پایگاه داده، از جمله فایل‌های جانبی WAL، را کپی کنید. فایل پایگاه دادهٔ در حال استفاده را بین چند میزبان به اشتراک نگذارید.
 
-| Symptom | Check |
+<a name="troubleshooting"></a>
+
+## عیب‌یابی
+
+| مشکل | راه بررسی و رفع آن |
 | --- | --- |
-| Preview returns `[]` | Confirm this user runs Claude Code, check `CLAUDE_CONFIG_DIR` and try a longer lookback. Claude web chats and other applications are not collected. |
-| Preview has rows but the dashboard is empty | Check the dashboard dates, server origin, and **Last upload**. Run a manual full sync. No heartbeat is sent when nothing changed. |
-| Upload returns `401` | Verify the member has not been revoked. Rotate a lost token and reinstall using the new command. |
-| Statistics return `401` | Log in with the dashboard password and keep the session cookie. Bearer tokens are for ingestion only. |
-| Teammate cannot connect | Ensure the generated command uses your reachable `PUBLIC_URL`, not `localhost`. Check TLS and `/api/health`. |
-| Totals differ from another tool | Compare the same timezone, dates, cache categories and message deduplication rules. Missing transcripts cannot be fetched from Anthropic by this dashboard. |
+| خروجی پیش‌نمایش `[]` است. | مطمئن شوید Claude Code با همین حساب کاربری اجرا می‌شود. مقدار `CLAUDE_CONFIG_DIR` را بررسی کنید و بازهٔ زمانی طولانی‌تری را امتحان کنید. گفت‌وگوهای نسخهٔ وب Claude و سایر برنامه‌ها جمع‌آوری نمی‌شوند. |
+| پیش‌نمایش داده دارد، اما داشبورد خالی است. | بازهٔ زمانی داشبورد، نشانی پایهٔ سرور و زمان **Last upload** را بررسی کنید. یک همگام‌سازی کامل دستی انجام دهید. وقتی تغییری رخ نداده باشد، برنامه حتی پیام اعلام وضعیت هم نمی‌فرستد. |
+| ارسال آمار خطای `401` می‌دهد. | بررسی کنید دسترسی عضو لغو نشده باشد. اگر توکن گم شده، با **Rotate** توکن جدید بسازید و نصب را با دستور جدید تکرار کنید. |
+| دریافت آمار خطای `401` می‌دهد. | با رمز عبور داشبورد وارد شوید و کوکی نشست را نگه دارید. توکن شخصی عضو فقط برای ارسال آمار است. |
+| یکی از اعضای تیم نمی‌تواند متصل شود. | مطمئن شوید دستور نصب شامل نشانی `PUBLIC_URL` در دسترس تیم است، نه `localhost`. تنظیمات TLS و پاسخ مسیر `/api/health` را بررسی کنید. |
+| مجموع مصرف با ابزار دیگری متفاوت است. | منطقهٔ زمانی، تاریخ‌ها، دسته‌بندی توکن‌های کش و قواعد حذف پیام‌های تکراری را در هر دو ابزار یکسان کنید. این داشبورد نمی‌تواند فایل‌های گفت‌وگوی مفقودشده را از Anthropic دریافت کند. |
 
-## Development
+<a name="development"></a>
+
+## توسعه
+
+<div dir="ltr">
 
 ```sh
-npm run dev               # restart on server changes
-npm run build:collectors  # rebuild collector-dist/install.sh and install.cmd
+npm run dev               # راه‌اندازی مجدد پس از تغییر کد سرور
+npm run build:collectors  # ساخت دوبارهٔ فایل‌های نصب لینوکس، مک و ویندوز
 npm run typecheck
 npm test
 ```
 
-The [installer builder](scripts/build-collectors.mjs) embeds reviewable sources from [collector/](collector/) into standalone downloads. Generated installers, `.env`, the database and `node_modules` are not tracked. Tests use in-memory SQLite, synthetic transcripts, and a temporary installer home with a loopback receiver. [CI](.github/workflows/ci.yml) targets Linux, macOS and Windows. The Windows preview uses Windows PowerShell 5.1; other platforms skip that check if `pwsh` is unavailable.
+</div>
 
-This release uses local transcripts only. It does not run an OpenTelemetry receiver or require any Anthropic account credentials.
+[اسکریپت ساخت فایل‌های نصب](scripts/build-collectors.mjs) کدهای قابل‌بررسی پوشهٔ [collector/](collector/) را در دو فایل مستقل `collector-dist/install.sh` و `collector-dist/install.cmd` قرار می‌دهد. فایل‌های نصب تولیدشده، `.env`، پایگاه داده و `node_modules` در گیت ردیابی نمی‌شوند.
+
+آزمون‌ها از SQLite در حافظه، فایل‌های گفت‌وگوی ساختگی، یک پوشهٔ خانگی موقت برای نصب و یک گیرندهٔ محلی روی نشانی بازگشتی استفاده می‌کنند. [آزمون‌های خودکار CI](.github/workflows/ci.yml) روی لینوکس، macOS و ویندوز اجرا می‌شوند. آزمون پیش‌نمایش ویندوز از Windows PowerShell نسخهٔ ۵٫۱ استفاده می‌کند. در سایر سیستم‌عامل‌ها، اگر `pwsh` در دسترس نباشد، این آزمون اجرا نمی‌شود.
+
+این نسخه فقط از فایل‌های محلی گفت‌وگو استفاده می‌کند. گیرندهٔ OpenTelemetry اجرا نمی‌کند و به اطلاعات ورود حساب Anthropic نیازی ندارد.
+
+</div>
